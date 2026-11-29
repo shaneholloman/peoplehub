@@ -23,7 +23,7 @@ export function Navigation() {
             <span className="ml-2 font-display text-xl font-semibold tracking-tight">pepolehub</span>
           </Link>
           <a
-            href="https://brightdata.com/products/business-search"
+            href="https://brightdata.com/products/business-search-api"
             target="_blank"
             rel="noopener noreferrer"
             className="hidden text-xs text-muted-foreground hover:text-foreground sm:inline"

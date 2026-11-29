@@ -72,7 +72,7 @@ export class BusinessSearchError extends Error {
       case 401:
         return 'Bright Data rejected the API key. Check BRIGHTDATA_API_KEY in .env.local.';
       case 403:
-        return 'This Bright Data account does not have Business Search access yet. Request access at https://brightdata.com/products/business-search.';
+        return 'This Bright Data account does not have Business Search access yet. Request access at https://brightdata.com/products/business-search-api.';
       case 429:
         return 'Business Search rate limit reached (60 requests per minute per mode). Try again in a moment.';
       case 500:

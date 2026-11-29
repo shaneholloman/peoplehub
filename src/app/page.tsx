@@ -45,7 +45,7 @@ export default function Home() {
           <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
             Search people by role, company, skills and location in plain English. Open source, powered by{' '}
             <a
-              href="https://brightdata.com/products/business-search"
+              href="https://brightdata.com/products/business-search-api"
               className="font-medium text-foreground underline underline-offset-4"
               target="_blank"
               rel="noopener noreferrer"
