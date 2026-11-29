@@ -6,7 +6,7 @@
 
 **Open-source AI people search engine.** Describe who you are looking for in plain English, get matching professionals in seconds, then generate a research brief that cites every claim.
 
-Built on [Bright Data Business Search](https://brightdata.com/products/business-search) and the [Bright Data MCP](https://docs.brightdata.com/products/mcp-server/overview).
+Built on Bright Data Business Search and the [Bright Data MCP](https://docs.brightdata.com/products/mcp-server/overview).
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [API](#api) · [Configuration](#configuration) · [What's new in v2](#whats-new-in-v2)
 
@@ -23,7 +23,7 @@ Built on [Bright Data Business Search](https://brightdata.com/products/business-
 
 ## Quick start
 
-Requirements: Node.js 20.9 or later, and a [Bright Data API key](https://brightdata.com/cp/setting/users) with Business Search access. Business Search is in beta: [request access](https://brightdata.com/products/business-search) with a business email if your account does not have it yet.
+Requirements: Node.js 20.9 or later, and a [Bright Data API key](https://brightdata.com/cp/setting/users) with Business Search access. Business Search is in beta: if your account does not have access yet, request it from Bright Data with a business email.
 
 ```bash
 git clone https://github.com/brightdata/pepolehub.git
