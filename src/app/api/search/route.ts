@@ -1,74 +1,38 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { parseSearchQuery } from '@/lib/search/parser';
-import { searchLinkedInProfiles } from '@/lib/brightdata/search';
-import { cacheSearchResults, getCachedSearchResults } from '@/lib/redis/search-cache';
-import { cacheProfileSummary } from '@/lib/redis/profile-cache';
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { MAX_LIMIT, MAX_QUERY_LENGTH, searchPeople } from '@/lib/brightdata/business-search';
+import { errorResponse } from '@/lib/http';
 
-export async function POST(request: NextRequest) {
+export const runtime = 'nodejs';
+
+const BodySchema = z.object({
+  query: z
+    .string()
+    .trim()
+    .min(2, 'Type at least 2 characters.')
+    .max(MAX_QUERY_LENGTH, `Keep the query under ${MAX_QUERY_LENGTH} characters.`),
+  mode: z.enum(['instant', 'smart']).default('smart'),
+  limit: z.number().int().min(1).max(MAX_LIMIT.instant).optional(),
+});
+
+/** POST /api/search  { query, mode?, limit? } → people matching a plain-language query. */
+export async function POST(request: Request) {
+  let body: unknown;
   try {
-    const { query } = await request.json();
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Send a JSON body like {"query": "..."}.' }, { status: 400 });
+  }
 
-    if (!query || typeof query !== 'string') {
-      return NextResponse.json(
-        { success: false, error: 'Query is required' },
-        { status: 400 },
-      );
-    }
+  const parsed = BodySchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? 'Invalid request.' }, { status: 400 });
+  }
 
-    if (query.length < 2 || query.length > 100) {
-      return NextResponse.json(
-        { success: false, error: 'Query must be 2-100 characters' },
-        { status: 400 },
-      );
-    }
-
-    console.log('[Search API] Query:', query);
-
-    const cachedResults = await getCachedSearchResults(query);
-
-    if (cachedResults) {
-      console.log('[Search API] Returning cached search results');
-      return NextResponse.json({
-        success: true,
-        count: cachedResults.count,
-        results: cachedResults.results,
-        parsedQuery: cachedResults.parsedQuery,
-        cached: true,
-        timestamp: cachedResults.timestamp,
-      });
-    }
-
-    const parsedQuery = await parseSearchQuery(query);
-    console.log('[Search API] Parsed query:', parsedQuery);
-
-    const summaries = await searchLinkedInProfiles(
-      parsedQuery.googleQuery,
-      parsedQuery.count,
-      parsedQuery.countryCode,
-    );
-
-    await cacheSearchResults(query, parsedQuery, summaries);
-
-    await Promise.all(summaries.map((summary) => cacheProfileSummary(summary)));
-
-    console.log('[Search API] Returning fresh search results:', summaries.length);
-
-    return NextResponse.json({
-      success: true,
-      count: summaries.length,
-      results: summaries,
-      parsedQuery,
-      cached: false,
-      timestamp: Date.now(),
-    });
+  try {
+    const result = await searchPeople(parsed.data);
+    return NextResponse.json(result);
   } catch (error) {
-    console.error('[Search API] Error:', error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : 'Search failed',
-      },
-      { status: 500 },
-    );
+    return errorResponse(error, 'search');
   }
 }

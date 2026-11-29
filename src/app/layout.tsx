@@ -1,34 +1,29 @@
-import type { Metadata } from "next";
-import { Playfair_Display, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import { Navigation } from "@/components/Navigation";
+import type { Metadata, Viewport } from 'next';
+import { Geist, Geist_Mono, Playfair_Display } from 'next/font/google';
+import { Navigation } from '@/components/Navigation';
+import './globals.css';
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const geist = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
+const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
+const playfair = Playfair_Display({ variable: '--font-playfair', subsets: ['latin'], weight: ['500', '600', '700'] });
 
 export const metadata: Metadata = {
-  title: "PeopleHub - LinkedIn People Search",
-  description: "Search and discover LinkedIn professionals with AI-powered search",
+  title: { default: 'PeopleHub · AI people search', template: '%s · PeopleHub' },
+  description:
+    'Open-source people search engine: describe who you are looking for in plain English and get matching professionals, then generate a cited research brief.',
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#fffbee' },
+    { media: '(prefers-color-scheme: dark)', color: '#0b1120' },
+  ],
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body
-        className={`${playfair.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${geist.variable} ${geistMono.variable} ${playfair.variable} min-h-dvh`}>
         <Navigation />
         {children}
       </body>

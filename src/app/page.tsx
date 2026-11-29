@@ -1,57 +1,91 @@
-"use client";
+import Link from 'next/link';
+import { FileSearch, Sparkles, Zap } from 'lucide-react';
+import { SearchForm } from '@/components/SearchForm';
+import { searchHref } from '@/lib/search-href';
+import { SetupNotice } from '@/components/SetupNotice';
 
-import { useRouter } from "next/navigation";
-import { SearchBar } from "@/components/SearchBar";
-import { AuroraBackground } from "@/components/ui/shadcn-io/aurora-background";
+const EXAMPLES = [
+  'AI engineers in Tel Aviv',
+  'Product managers in Berlin with fintech experience',
+  'Heads of growth at Series B startups in New York',
+  'Data scientists in London with a PhD',
+];
+
+const FEATURES = [
+  {
+    icon: Sparkles,
+    title: 'Plain-English search',
+    body: 'Describe the people you need. Bright Data Business Search turns the sentence into a structured query over hundreds of millions of professional profiles.',
+  },
+  {
+    icon: Zap,
+    title: 'Results in seconds',
+    body: 'Instant returns up to 50 matches in a second or two. Smart reranks the candidates and returns the 10 that best fit the request.',
+  },
+  {
+    icon: FileSearch,
+    title: 'Cited research briefs',
+    body: 'One click searches the public web, drops pages about other people with the same name and writes a brief that cites every claim.',
+  },
+];
 
 export default function Home() {
-  const router = useRouter();
-
-  const handleSearch = (query: string) => {
-    router.push(`/search?q=${encodeURIComponent(query)}`);
-  };
-
   return (
-    <AuroraBackground>
-      <div className="mx-auto max-w-4xl text-center px-4">
-        <div className="floating">
-          <h1 className="relative text-2xl font-light tracking-tight sm:text-6xl md:text-7xl lg:text-8xl letter-spacing-tight text-shadow-deep">
-            <span className="animated-gradient inline-block">
-              <i>Find</i> <br/> Professionals
-            </span>
+    <main>
+      <section className="relative isolate overflow-hidden">
+        {/* Decorative aurora, kept from PeopleHub v1. */}
+        <div
+          aria-hidden
+          className="animate-aurora pointer-events-none absolute -inset-10 -z-10 opacity-40 blur-2xl [background-image:repeating-linear-gradient(100deg,#3b82f6_10%,#a5b4fc_15%,#93c5fd_20%,#ddd6fe_25%,#60a5fa_30%)] [background-size:200%_100%] [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)] dark:opacity-25"
+        />
+        <div className="mx-auto max-w-3xl px-4 pb-16 pt-20 text-center sm:pt-28">
+          <h1 className="font-display text-5xl font-semibold tracking-tight sm:text-7xl">
+            <i>Find</i> professionals
           </h1>
-        </div>
+          <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
+            Search people by role, company, skills and location in plain English. Open source, powered by{' '}
+            <a
+              href="https://brightdata.com/products/business-search"
+              className="font-medium text-foreground underline underline-offset-4"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Bright Data Business Search
+            </a>
+            .
+          </p>
 
-        <p className="mt-8 text-lg ">
-          Search for professionals by role, location, and more. Powered by AI and real-time data.
-        </p>
+          <div className="mx-auto mt-10 max-w-2xl text-left">
+            <SearchForm size="lg" autoFocus />
+          </div>
 
-        <div className="mt-10 flex justify-center">
-          <SearchBar onSearch={handleSearch} />
-        </div>
+          <div className="mx-auto mt-6 flex max-w-2xl flex-wrap justify-center gap-2">
+            {EXAMPLES.map((example) => (
+              <Link
+                key={example}
+                href={searchHref(example, 'smart')}
+                className="rounded-full border bg-card/70 px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+              >
+                {example}
+              </Link>
+            ))}
+          </div>
 
-        <div className="mt-8 mx-auto max-w-2xl">
-          <div className="backdrop-blur-md backdrop-opacity-80 bg-white/5 border border-white/10 rounded-lg shadow-md p-6">
-            <div className="relative z-10">
-              <h3 className="text-sm font-medium text-foreground mb-3">💡 Search Tips</h3>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li className="flex items-start gap-2">
-                  <span className="text-blue-500 mt-0.5">•</span>
-                  <span><strong>Default:</strong> If you don&apos;t specify a number, we&apos;ll search for 10 people</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-blue-500 mt-0.5">•</span>
-                  <span><strong>Best practice:</strong> Include a city for better results (e.g., &quot;2 Software Engineers in Miami&quot;)</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-blue-500 mt-0.5">•</span>
-                  <span><strong>Add expertise:</strong> Mention specific skills or technologies (e.g., &quot;Java developers in Austin&quot;)</span>
-                </li>
-              </ul>
-            </div>
+          <div className="mx-auto mt-8 max-w-2xl">
+            <SetupNotice />
           </div>
         </div>
-      </div>
-    </AuroraBackground>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl gap-6 px-4 pb-24 md:grid-cols-3">
+        {FEATURES.map(({ icon: Icon, title, body }) => (
+          <div key={title} className="rounded-xl border bg-card/70 p-6">
+            <Icon className="size-5 text-primary" aria-hidden />
+            <h2 className="mt-3 font-display text-xl font-semibold">{title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
+          </div>
+        ))}
+      </section>
+    </main>
   );
 }
